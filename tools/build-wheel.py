@@ -48,7 +48,11 @@ green = material("Pine enamel", (.035, .115, .074), .23)
 red = material("Burgundy enamel", (.29, .045, .065), .2)
 lamp = material("Amber glass", (.92, .49, .15), .12, .25, .38)
 
-disc("Enamel chassis", 1.17, .18, -.07, green, .032)
+disc("Enamel chassis", 1.17, .33, -.12, green, .052)
+disc("Stepped rear housing", 1.06, .12, -.29, green, .033)
+ring("Upper side trim", 1.162, .015, -.055, trim)
+ring("Lower side trim", 1.151, .024, -.23, gold)
+ring("Rear side trim", 1.04, .021, -.328, trim)
 disc("Brass bezel", 1.13, .08, .039, gold, .015)
 ring("Outer gold bead", 1.133, .023, .076, trim)
 ring("Inner gold bead", .993, .018, .101, trim)
@@ -90,8 +94,8 @@ for i in range(8):
     radius = .083 if i % 2 == 0 else .027
     star.append((radius * math.cos(angle), radius * math.sin(angle)))
 badge("Hub star", star, .226, .016, red)
-badge("Pointer", [(0, .91), (.095, 1.145), (0, 1.21), (-.095, 1.145)], .156, .06, trim)
-badge("Pointer_enamel", [(0, .974), (.054, 1.135), (0, 1.17), (-.054, 1.135)], .216, .012, red)
+badge("Pointer", [(0, .91), (.113, 1.145), (0, 1.21), (-.113, 1.145)], .153, .078, trim)
+badge("Pointer_enamel", [(0, .974), (.054, 1.135), (0, 1.17), (-.054, 1.135)], .231, .012, red)
 
-output = Path(__file__).resolve().parents[1] / "assets" / "wheel.glb"
+output = Path(__file__).resolve().parents[1] / "assets" / "wheel-stage.glb"
 bpy.ops.export_scene.gltf(filepath=str(output), export_format="GLB", export_apply=True)

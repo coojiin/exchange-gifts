@@ -308,7 +308,7 @@ class GiftExchangeApp {
         if (this.wheel3D || this.wheel3DLoading || this.wheel3DUnavailable) return;
         const stage = document.querySelector('.wheel-stage');
         if (!stage.querySelector('.wheel-webgl')) return;
-        this.wheel3DLoading = import('./wheel-3d.js').then(({ loadWheel3D }) =>
+        this.wheel3DLoading = import('./wheel-3d.js?v=2').then(({ loadWheel3D }) =>
             loadWheel3D(stage, () => {
                 this.wheel3D = null;
                 this.wheel3DUnavailable = true;
@@ -333,7 +333,7 @@ class GiftExchangeApp {
         const stage = document.querySelector('.wheel-stage');
         if (this.wheel3D && (!this.isSpinning || stage.classList.contains('has-3d'))) {
             if (this.wheel3DTargets !== this.targetOptions) {
-                this.wheel3D.setFace(ctx => this.paintWheel(ctx, 0, true));
+                this.wheel3D.setFace(this.targetOptions.length, ctx => this.paintWheel(ctx, 0, true));
                 this.wheel3DTargets = this.targetOptions;
             }
             this.wheel3D.draw(angleOffset, stage.classList.contains('is-landed'));
@@ -356,7 +356,9 @@ class GiftExchangeApp {
         const len = this.targetOptions.length;
         const sliceAngle = (2 * Math.PI) / len;
 
-        const colors = ['#903e48', '#29523e', '#b78a4d', '#e9d9b7'];
+        const colors = texture
+            ? ['#64172c', '#143e36', '#8b5a25', '#ddd0a4']
+            : ['#903e48', '#29523e', '#b78a4d', '#e9d9b7'];
 
         this.targetOptions.forEach((gift, i) => {
             const startAngle = angleOffset + (i * sliceAngle);
