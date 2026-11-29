@@ -3,3 +3,31 @@
 @media(min-width:700px){#setup-screen{max-width:620px;margin:auto}.action-footer .main-action-btn{max-width:360px;margin:auto}}
 @media(max-width:600px){.app-container{padding:0 22px}.brand{padding:20px 0}.screen{padding-top:30px}.setup-panel{padding:18px;margin-top:22px}#participants-list{grid-template-columns:1fr}.dashboard-layout{grid-template-columns:1fr;gap:24px}.section-heading{gap:10px}.section-heading h1{font-size:27px}.section-heading .subtitle{font-size:12px}.progress-info strong{font-size:20px}.wheel-container{margin-top:28px}.modal-content{padding:28px 22px}.card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.eyebrow{letter-spacing:2px}.site-footer{padding-bottom:max(20px,env(safe-area-inset-bottom))}#add-btn{padding:10px 14px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.ambient{display:none}}
+
+.wheel-webgl {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.wheel-stage.has-3d {
+    background: transparent;
+    box-shadow: none;
+    filter: drop-shadow(0 16px 22px #0007);
+}
+
+.wheel-stage.has-3d.is-landed {
+    filter: drop-shadow(0 0 28px #e3c58b65);
+}
+
+.has-3d .wheel-webgl {
+    visibility: visible;
+}
+
+.has-3d > :not(.wheel-webgl),
+.wheel-stage.has-3d::after {
+    visibility: hidden;
+}

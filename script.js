@@ -242,13 +242,15 @@ class GiftExchangeApp {
             await this.showResult(this.targetOptions[0]);
         } else {
             this.currentAngle = 0;
-            this.drawWheel(0);
+            this.prepareWheel3D();
             document.querySelector('.wheel-stage').classList.remove('is-landed');
+            this.drawWheel(0);
             this.wheel.spinBtn.disabled = false;
             this.wheel.spinBtn.textContent = '開始轉動 ✦';
             document.getElementById('wheel-status').textContent = '準備好了嗎？讓好運轉起來。';
             await this.switchScreen('wheel');
             this.isResolving = false;
+            if (this.wheel3D) this.drawWheel(0);
             this.wheel.spinBtn.focus({ preventScroll: true });
         }
     }
@@ -302,17 +304,52 @@ class GiftExchangeApp {
         return candidates;
     }
 
-    drawWheel(angleOffset) {
-        if (!this.wheel.ctx) return;
+    prepareWheel3D() {
+        if (this.wheel3D || this.wheel3DLoading || this.wheel3DUnavailable) return;
+        const stage = document.querySelector('.wheel-stage');
+        if (!stage.querySelector('.wheel-webgl')) return;
+        this.wheel3DLoading = import('./wheel-3d.js').then(({ loadWheel3D }) =>
+            loadWheel3D(stage, () => {
+                this.wheel3D = null;
+                this.wheel3DUnavailable = true;
+                stage.classList.remove('has-3d');
+                if (this.targetOptions?.length) this.drawWheel(this.currentAngle);
+            })
+        ).then(view => {
+            if (this.wheel3DUnavailable) return;
+            this.wheel3D = view;
+            // Never jump from 2D to 3D in the middle of a round.
+            if (!this.isSpinning && !this.isResolving && this.activeScreen === this.screens.wheel) {
+                this.drawWheel(this.currentAngle);
+            }
+        }).catch(() => {
+            this.wheel3DUnavailable = true;
+        }).finally(() => {
+            this.wheel3DLoading = null;
+        });
+    }
 
-        const ctx = this.wheel.ctx;
+    drawWheel(angleOffset) {
+        const stage = document.querySelector('.wheel-stage');
+        if (this.wheel3D && (!this.isSpinning || stage.classList.contains('has-3d'))) {
+            if (this.wheel3DTargets !== this.targetOptions) {
+                this.wheel3D.setFace(ctx => this.paintWheel(ctx, 0, true));
+                this.wheel3DTargets = this.targetOptions;
+            }
+            this.wheel3D.draw(angleOffset, stage.classList.contains('is-landed'));
+            stage.classList.add('has-3d');
+        } else if (this.wheel.ctx) {
+            this.paintWheel(this.wheel.ctx, angleOffset);
+        }
+    }
+
+    paintWheel(ctx, angleOffset, texture = false) {
         const width = 300; // Logical width
         const height = 300;
-        // Don't log every frame, too spammy.
 
         const cx = width / 2;
         const cy = height / 2;
-        const radius = 140;
+        const radius = texture ? 150 : 140;
 
         ctx.clearRect(0, 0, width, height);
 
@@ -347,6 +384,7 @@ class GiftExchangeApp {
             ctx.restore();
         });
 
+        if (texture) return;
         // Outer Ring
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
@@ -395,7 +433,8 @@ class GiftExchangeApp {
                     const previousBoundary = Math.floor((previous - 1.5 * Math.PI) / sliceArc);
                     if (!this.reducedMotion.matches && boundary > previousBoundary && timestamp - lastTick > 65) {
                         this.sound.playTick(); lastTick = timestamp;
-                        this.animate(document.querySelector('.wheel-arrow'), [{ transform: 'translateX(-50%) rotate(-13deg)' }, { transform: 'translateX(-50%) rotate(0deg)' }], 100);
+                        if (stage.classList.contains('has-3d')) this.wheel3D?.tick();
+                        else this.animate(document.querySelector('.wheel-arrow'), [{ transform: 'translateX(-50%) rotate(-13deg)' }, { transform: 'translateX(-50%) rotate(0deg)' }], 100);
                     }
                     previous = this.currentAngle;
                     if (t > .72 && status.textContent !== '答案，就在眼前。') status.textContent = '答案，就在眼前。';
@@ -405,6 +444,7 @@ class GiftExchangeApp {
                 requestAnimationFrame(frame);
             });
             stage.classList.remove('is-spinning'); stage.classList.add('is-landed');
+            this.drawWheel(finalAngle);
             status.textContent = '心意已送達，準備揭曉。';
             await this.pause(450);
             await this.showResult(selectedGift);

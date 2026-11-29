@@ -2,8 +2,8 @@
 
 ## 使用
 
-解壓縮後直接用瀏覽器開啟 `index.html`。不需要安裝套件、建置或連接外部服務。
-將此資料夾中的 `index.html`、`style.css`、`script.js` 替換原專案對應檔案即可更新畫面；`logic_test.js` 是開發驗證用，不會載入網頁。
+直接開啟 `index.html` 可以玩 2D 版。要試用 3D 版，請使用 GitHub Pages 或下方的本機 HTTP 伺服器。
+`logic_test.js` 是開發驗證用，不會載入網頁。
 
 ## 這一版
 
@@ -50,3 +50,9 @@ node logic_test.js
 6. 切換音效開關，確認後續跨格及揭曉音效遵循設定。
 
 原始基準：coojiin/exchange-gifts，commit 56d94f5acd7b1c77084fc54207da2f9b4f66225a。
+
+## 3D 轉盤
+
+正式網站使用 Three.js 與 Blender 匯出的 `assets/wheel.glb`。扇形與姓名依有效候選名單即時繪製，轉盤角度沿用既有抽獎流程。WebGL、Three.js 或模型無法載入時，會繼續使用 2D 轉盤。直接開啟本機 HTML 檔也可使用 2D 版。
+
+從專案根目錄啟動 `python -m http.server 8000` 並開啟 `http://localhost:8000`，即可在支援 WebGL 2 且能連線到 jsDelivr 的瀏覽器試用 3D 版。修改 Blender 建模腳本後，執行 `blender --background --python tools/build-wheel.py` 重新匯出模型。
