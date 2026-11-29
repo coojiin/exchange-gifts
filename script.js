@@ -309,40 +309,56 @@ class GiftExchangeApp {
         if (this.wheel3D || this.wheel3DLoading || this.wheel3DUnavailable) return;
         const stage = document.querySelector('.wheel-stage');
         if (!stage.querySelector('.wheel-webgl')) return;
-        this.wheel3DLoading = import('./wheel-3d.js?v=3').then(({ loadWheel3D }) =>
+        const mode = document.getElementById('wheel-render-mode');
+        mode.textContent = '正在載入 3D 輪盤…';
+        this.wheel3DLoading = import('./wheel-3d.js?v=4').then(({ loadWheel3D }) =>
             loadWheel3D(stage, () => {
-                this.wheel3D = null;
-                this.wheel3DUnavailable = true;
-                stage.classList.remove('has-3d');
+                this.fallbackWheel3D('3D 顯示中斷');
                 if (this.targetOptions?.length) this.drawWheel(this.currentAngle);
             })
         ).then(view => {
             if (this.wheel3DUnavailable) return;
             this.wheel3D = view;
-            // Never jump from 2D to 3D in the middle of a round.
+            if (this.isSpinning) mode.textContent = '本輪使用 2D，下一輪切換為 3D。';
             if (!this.isSpinning && !this.isResolving && this.activeScreen === this.screens.wheel) {
                 this.drawWheel(this.currentAngle);
             }
-        }).catch(() => {
-            this.wheel3DUnavailable = true;
+        }).catch(error => {
+            console.warn('3D roulette could not start:', error);
+            this.fallbackWheel3D('3D 輪盤載入失敗');
         }).finally(() => {
             this.wheel3DLoading = null;
         });
+    }
+
+    fallbackWheel3D(reason) {
+        this.wheel3D = null;
+        this.wheel3DUnavailable = true;
+        document.querySelector('.wheel-stage').classList.remove('has-3d');
+        document.getElementById('wheel-render-mode').textContent = reason + '，目前使用 2D 備援。';
     }
 
     drawWheel(angleOffset, progress = this.wheelProgress ?? 0) {
         this.wheelProgress = progress;
         const stage = document.querySelector('.wheel-stage');
         if (this.wheel3D && (!this.isSpinning || stage.classList.contains('has-3d'))) {
-            if (this.wheel3DTargets !== this.targetOptions) {
-                this.wheel3D.setNames(this.targetOptions.map(gift => gift.owner));
-                this.wheel3DTargets = this.targetOptions;
+            try {
+                if (this.wheel3DTargets !== this.targetOptions) {
+                    this.wheel3D.setNames(this.targetOptions.map(gift => gift.owner));
+                    this.wheel3DTargets = this.targetOptions;
+                }
+                this.wheel3D.draw(angleOffset, stage.classList.contains('is-landed'), progress);
+                if (!stage.classList.contains('has-3d')) {
+                    stage.classList.add('has-3d');
+                    document.getElementById('wheel-render-mode').textContent = '3D 輪盤';
+                }
+                return;
+            } catch (error) {
+                console.warn('3D roulette could not render:', error);
+                this.fallbackWheel3D('3D 輪盤繪製失敗');
             }
-            this.wheel3D.draw(angleOffset, stage.classList.contains('is-landed'), progress);
-            stage.classList.add('has-3d');
-        } else if (this.wheel.ctx) {
-            this.paintWheel(this.wheel.ctx, angleOffset);
         }
+        if (this.wheel.ctx) this.paintWheel(this.wheel.ctx, angleOffset);
     }
 
     paintWheel(ctx, angleOffset) {

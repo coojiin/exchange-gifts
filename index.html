@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#10251e">
   <title>交換禮物大會 · Christmas Social</title>
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=14">
   <script type="importmap">
     {
       "imports": {
@@ -43,6 +43,7 @@
       <section id="wheel-screen" class="screen hidden" aria-labelledby="wheel-title" inert>
         <div class="eyebrow">A LITTLE MOMENT OF MAGIC</div><h1 id="wheel-title"><span id="current-spinner-name"></span><span class="title-small">這份驚喜，會是誰的心意？</span></h1>
         <div class="wheel-container"><div class="wheel-stage"><div class="wheel-lights" aria-hidden="true"></div><canvas id="wheel-canvas" width="300" height="300" aria-label="禮物抽獎轉盤"></canvas><div class="wheel-hub" aria-hidden="true">✦</div><div class="wheel-arrow" aria-hidden="true">▼</div><canvas class="wheel-webgl" aria-hidden="true"></canvas></div></div>
+        <p id="wheel-render-mode" class="helper" role="status">正在載入 3D 輪盤…</p>
         <p id="wheel-status" class="wheel-status" role="status">準備好了嗎？讓好運轉起來。</p><button id="spin-btn" class="main-action-btn">開始轉動 ✦</button>
       </section>
     </main>
@@ -50,6 +51,6 @@
   </div>
   <div id="result-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="result-title" inert><div class="modal-content"><div class="eyebrow">A GIFT, JUST FOR YOU</div><h2 id="result-title">驚喜正在拆封</h2><p><span id="result-spinner"></span>，你的禮物來自</p><div class="gift-box" aria-hidden="true"><div class="gift-glow"></div><div class="gift-lid"><span>✧</span></div><div class="gift-body"></div></div><div class="gift-reveal" aria-live="polite"><span id="result-gift"></span><span class="helper">的用心準備</span></div><button id="confirm-result-btn" class="main-action-btn" disabled>收下這份驚喜 →</button></div></div>
   <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
-  <script src="script.js?v=13"></script>
+  <script src="script.js?v=14"></script>
 </body>
 </html>

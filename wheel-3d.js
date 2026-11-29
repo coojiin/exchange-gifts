@@ -60,7 +60,8 @@ export async function loadWheel3D(stage, onContextLoss) {
     const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
     let model, reflection;
     try {
-        ({ scene: model } = await new GLTFLoader().loadAsync(new URL('./assets/roulette-bowl.glb', import.meta.url)));
+        const modelUrl = new URL('./assets/roulette-bowl.glb', import.meta.url).href;
+        ({ scene: model } = await new GLTFLoader().loadAsync(modelUrl));
         reflection = studioReflection(renderer);
     } catch (error) {
         renderer.dispose();
