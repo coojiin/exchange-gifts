@@ -53,6 +53,6 @@ node logic_test.js
 
 ## 3D 轉盤
 
-正式網站使用 Three.js 與 Blender 匯出的 `assets/wheel-stage.glb`。扇形與姓名依有效候選名單即時繪製，轉盤角度沿用既有抽獎流程。WebGL、Three.js 或模型無法載入時，會繼續使用 2D 轉盤。直接開啟本機 HTML 檔也可使用 2D 版。
+正式網站使用 Three.js 與 Blender 匯出的 `assets/roulette-bowl.glb`。紅黑隔格與姓名依有效候選名單產生。象牙色小球沿固定外槽滾動，停到抽中的隔格。WebGL、Three.js 或模型無法載入時，會繼續使用 2D 轉盤。直接開啟本機 HTML 檔也可使用 2D 版。
 
 從專案根目錄啟動 `python -m http.server 8000` 並開啟 `http://localhost:8000`，即可在支援 WebGL 2 且能連線到 jsDelivr 的瀏覽器試用 3D 版。修改 Blender 建模腳本後，執行 `blender --background --python tools/build-wheel.py` 重新匯出模型。
