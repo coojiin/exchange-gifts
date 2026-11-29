@@ -31,3 +31,15 @@
 .wheel-stage.has-3d::after {
     visibility: hidden;
 }
+
+.wheel-container:has(.has-3d) {
+    background: radial-gradient(ellipse at 50% 55%, #aa793321, transparent 68%);
+}
+
+.wheel-stage.has-3d {
+    filter: drop-shadow(0 22px 20px #000a);
+}
+
+.wheel-stage.has-3d.is-landed {
+    filter: drop-shadow(0 0 24px #dba65570) drop-shadow(0 18px 17px #0009);
+}
