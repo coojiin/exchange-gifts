@@ -311,7 +311,7 @@ class GiftExchangeApp {
         if (!stage.querySelector('.wheel-webgl')) return;
         const mode = document.getElementById('wheel-render-mode');
         mode.textContent = '正在載入 3D 輪盤…';
-        this.wheel3DLoading = import('./wheel-3d.js?v=4').then(({ loadWheel3D }) =>
+        this.wheel3DLoading = import('./wheel-3d.js?v=5').then(({ loadWheel3D }) =>
             loadWheel3D(stage, () => {
                 this.fallbackWheel3D('3D 顯示中斷');
                 if (this.targetOptions?.length) this.drawWheel(this.currentAngle);
@@ -461,7 +461,7 @@ class GiftExchangeApp {
             });
             stage.classList.remove('is-spinning'); stage.classList.add('is-landed');
             this.drawWheel(finalAngle, 1);
-            status.textContent = '心意已送達，準備揭曉。';
+            status.textContent = `抽中：${selectedGift.owner}`;
             await this.pause(450);
             await this.showResult(selectedGift);
         } catch (error) {

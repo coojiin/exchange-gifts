@@ -18,21 +18,27 @@ function annularSector(inner, outer, start, end) {
 function labelFor(name, arc) {
     const canvas = document.createElement('canvas');
     canvas.width = 512;
-    canvas.height = 128;
+    canvas.height = 160;
     const context = canvas.getContext('2d');
-    context.font = '600 77px Georgia, "PingFang TC", serif';
-    context.fillStyle = '#fff0d0';
+    context.fillStyle = '#171411';
+    context.fillRect(0, 0, 512, 160);
+    context.lineWidth = 6;
+    context.strokeStyle = '#c59c62';
+    context.strokeRect(4, 4, 504, 152);
+    context.font = '700 107px system-ui, "PingFang TC", sans-serif';
+    context.fillStyle = '#fff6dc';
     context.textAlign = 'center';
     context.textBaseline = 'middle';
     const characters = Array.from(name);
-    const label = characters.length > 10 ? characters.slice(0, 9).join('') + '…' : name;
-    context.fillText(label, 256, 64, 478);
+    const label = characters.length > 8 ? characters.slice(0, 7).join('') + '…' : name;
+    context.fillText(label, 256, 80, 476);
     const map = new THREE.CanvasTexture(canvas);
     map.colorSpace = THREE.SRGBColorSpace;
-    const width = Math.min(.40, LABEL_RADIUS * arc * .93);
-    return new THREE.Mesh(new THREE.PlaneGeometry(width, .10), new THREE.MeshBasicMaterial({
-        map, transparent: true, depthWrite: false, toneMapped: false
-    }));
+    // Sprites follow the rotor's position but face the camera at every angle.
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map, toneMapped: false }));
+    const width = Math.min(.62, 1.65 * LABEL_RADIUS * Math.sin(arc / 2));
+    sprite.scale.set(width, width * 160 / 512, 1);
+    return sprite;
 }
 
 function studioReflection(renderer) {
@@ -147,8 +153,8 @@ export async function loadWheel3D(stage, onContextLoss) {
     return {
         setNames(names) {
             pockets.traverse(object => {
-                if (!object.isMesh) return;
-                object.geometry.dispose();
+                if (!object.isMesh && !object.isSprite) return;
+                if (object.isMesh) object.geometry.dispose();
                 if (object.material === brass) return;
                 object.material.map?.dispose();
                 object.material.dispose();
@@ -177,8 +183,7 @@ export async function loadWheel3D(stage, onContextLoss) {
                 divider.position.set(.776 * Math.cos(end), .776 * Math.sin(end), .002);
                 divider.rotation.z = end;
                 const label = labelFor(name, arc);
-                label.position.set(LABEL_RADIUS * Math.cos(center), LABEL_RADIUS * Math.sin(center), .009);
-                label.rotation.z = center - Math.PI / 2;
+                label.position.set(LABEL_RADIUS * Math.cos(center), LABEL_RADIUS * Math.sin(center), .10);
                 pockets.add(pocket, band, divider, label);
             });
         },
