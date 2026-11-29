@@ -1,5 +1,5 @@
-"""Run with blender --background --python tools/build-wheel.py."""
-import math
+"""Export the roulette bowl with blender -b --python tools/build-wheel.py."""
+from math import cos, sin, tau
 from pathlib import Path
 
 import bpy
@@ -7,95 +7,61 @@ import bpy
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
-def finish(obj, name, material):
-    obj.name = name
-    obj.data.materials.append(material)
-    for polygon in obj.data.polygons:
-        polygon.use_smooth = True
-    return obj
-
-
-def material(name, color, metal=0, roughness=.35, glow=0):
-    result = bpy.data.materials.new(name)
-    result.use_nodes = True
-    shader = result.node_tree.nodes.get("Principled BSDF")
-    shader.inputs["Base Color"].default_value = (*color, 1)
-    shader.inputs["Metallic"].default_value = metal
+def metal(name, rgb, metallic, roughness):
+    material = bpy.data.materials.new(name)
+    material.use_nodes = True
+    shader = material.node_tree.nodes.get("Principled BSDF")
+    shader.inputs["Base Color"].default_value = (*rgb, 1)
+    shader.inputs["Metallic"].default_value = metallic
     shader.inputs["Roughness"].default_value = roughness
-    shader.inputs["Emission Color"].default_value = (*color, 1)
-    shader.inputs["Emission Strength"].default_value = glow
-    return result
+    return material
 
 
-def disc(name, radius, depth, z, surface, bevel):
-    bpy.ops.mesh.primitive_cylinder_add(vertices=80, radius=radius, depth=depth, location=(0, 0, z))
-    obj = finish(bpy.context.object, name, surface)
-    edge = obj.modifiers.new("Machined edges", "BEVEL")
-    edge.width, edge.segments = bevel, 2
-    obj.modifiers.new("Weighted normals", "WEIGHTED_NORMAL")
-    return obj
-
-
-def ring(name, radius, thickness, z, surface):
-    bpy.ops.mesh.primitive_torus_add(major_segments=80, minor_segments=8, location=(0, 0, z),
-                                     major_radius=radius, minor_radius=thickness)
-    return finish(bpy.context.object, name, surface)
-
-
-gold = material("Champagne brass", (.69, .43, .17), .55, .28)
-trim = material("Polished gold", (.92, .66, .29), .45, .23)
-green = material("Pine enamel", (.035, .115, .074), .23)
-red = material("Burgundy enamel", (.29, .045, .065), .2)
-lamp = material("Amber glass", (.92, .49, .15), .12, .25, .38)
-
-disc("Enamel chassis", 1.17, .33, -.12, green, .052)
-disc("Stepped rear housing", 1.06, .12, -.29, green, .033)
-ring("Upper side trim", 1.162, .015, -.055, trim)
-ring("Lower side trim", 1.151, .024, -.23, gold)
-ring("Rear side trim", 1.04, .021, -.328, trim)
-disc("Brass bezel", 1.13, .08, .039, gold, .015)
-ring("Outer gold bead", 1.133, .023, .076, trim)
-ring("Inner gold bead", .993, .018, .101, trim)
-
-bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=.027)
-first_lamp = finish(bpy.context.object, "Lamp_01", lamp)
-for i in range(20):
-    bulb = first_lamp
-    if i:
-        bulb = first_lamp.copy()
-        bpy.context.collection.objects.link(bulb)
-    bulb.name = f"Lamp_{i + 1:02}"
-    angle = i * math.tau / 20
-    bulb.location = (1.066 * math.cos(angle), 1.066 * math.sin(angle), .094)
-
-disc("Hub base", .192, .085, .15, green, .018)
-disc("Hub medallion", .144, .065, .192, gold, .025)
-ring("Hub gold bead", .144, .013, .213, trim)
-
-# A raised eight-point ornament on the medallion.
-def badge(name, outline, z, depth, surface):
-    count = len(outline)
-    points = [(x, y, height) for height in (z, z + depth) for x, y in outline]
-    faces = [tuple(reversed(range(count))), tuple(range(count, 2 * count))]
-    faces += [(i, (i + 1) % count, (i + 1) % count + count, i + count) for i in range(count)]
+def lathe(name, profile, materials, surface_indices):
+    sides = 96
+    vertices = []
+    for radius, height in profile:
+        for side in range(sides):
+            theta = tau * side / sides
+            vertices.append((radius * cos(theta), radius * sin(theta), height))
+    faces = []
+    for row in range(len(profile) - 1):
+        for side in range(sides):
+            start = row * sides + side
+            next_side = row * sides + (side + 1) % sides
+            faces.append((start, next_side, next_side + sides, start + sides))
     mesh = bpy.data.meshes.new(name)
-    mesh.from_pydata(points, [], faces)
+    mesh.from_pydata(vertices, [], faces)
     mesh.update()
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.collection.objects.link(obj)
-    obj.data.materials.append(surface)
-    edge = obj.modifiers.new("Soft edges", "BEVEL")
-    edge.width, edge.segments = .007, 2
+    for material in materials:
+        mesh.materials.append(material)
+    for polygon in mesh.polygons:
+        polygon.material_index = surface_indices[polygon.index // sides]
+        polygon.use_smooth = True
 
 
-star = []
-for i in range(8):
-    angle = i * math.tau / 8
-    radius = .083 if i % 2 == 0 else .027
-    star.append((radius * math.cos(angle), radius * math.sin(angle)))
-badge("Hub star", star, .226, .016, red)
-badge("Pointer", [(0, .91), (.113, 1.145), (0, 1.21), (-.113, 1.145)], .153, .078, trim)
-badge("Pointer_enamel", [(0, .974), (.054, 1.135), (0, 1.17), (-.054, 1.135)], .231, .012, red)
+walnut = metal("Dark walnut lacquer", (.095, .034, .016), .05, .26)
+brass = metal("Machined brass", (.48, .29, .113), .82, .27)
+steel = metal("Dark steel", (.052, .041, .029), .71, .29)
+track = metal("Satin bronze", (.175, .100, .046), .68, .39)
 
-output = Path(__file__).resolve().parents[1] / "assets" / "wheel-stage.glb"
-bpy.ops.export_scene.gltf(filepath=str(output), export_format="GLB", export_apply=True)
+# Profile runs from underside, up the outside, and inwards across the ball track.
+lathe("Roulette bowl", [
+    (.001, -.26), (1.04, -.26), (1.12, -.246), (1.16, -.21),
+    (1.21, -.16), (1.24, -.085), (1.245, .025), (1.229, .10),
+    (1.205, .148), (1.174, .162), (1.145, .16), (1.117, .122),
+    (1.095, .07), (1.010, .025), (.955, -.009), (.902, -.035), (.001, -.035)
+], [walnut, brass, steel, track], [2, 2, 2, 1, 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 1, 2])
+
+lathe("Crown spindle", [
+    (.001, .004), (.42, .004), (.42, .037), (.39, .055), (.34, .063),
+    (.23, .096), (.13, .126), (.112, .14), (.09, .198), (.065, .216),
+    (.069, .246), (.048, .271), (.001, .282)
+], [brass, steel], [1, 1, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0])
+
+bpy.ops.export_scene.gltf(
+    filepath=str(Path(__file__).resolve().parents[1] / "assets" / "roulette-bowl.glb"),
+    export_format="GLB",
+)
